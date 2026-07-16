@@ -77,6 +77,12 @@ export interface ToolDefinition {
    * to the model instead of executing.
    */
   requiresConfirmation?: boolean
+  /**
+   * Attribution for tool sources whose tools are scoped to a specific web
+   * origin (e.g. WebMCP page tools) — used to scope "always allow" grants per
+   * tool × origin. Omitted by single-origin sources.
+   */
+  origin?: string
 }
 
 /** A model's request to invoke a tool, normalized across providers. */

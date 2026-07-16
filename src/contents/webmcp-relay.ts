@@ -16,7 +16,11 @@ import { isExcludedUrl } from "./url-filter"
  * main-world responses by requestId.
  */
 
-const CALL_TIMEOUT_MS = 25_000
+// Must stay strictly below the tool source's outer timeout
+// (`CALL_TIMEOUT_MS` in `webmcp-tool-source.ts`, 20s) so this relay's more
+// specific "page bridge didn't respond" error surfaces before the generic
+// tool-loop timeout races it and silently drops a late page response.
+const CALL_TIMEOUT_MS = 18_000
 const LIST_TIMEOUT_MS = 3_000
 
 interface PendingRequest {

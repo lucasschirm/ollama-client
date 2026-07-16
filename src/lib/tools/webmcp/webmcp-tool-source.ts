@@ -49,7 +49,8 @@ const toDefinition = (
   risk: "high",
   requires: ["tabs"],
   cacheable: false,
-  runtime: { timeoutMs: CALL_TIMEOUT_MS }
+  runtime: { timeoutMs: CALL_TIMEOUT_MS },
+  origin: entry.origin
 })
 
 interface LocatedTool {

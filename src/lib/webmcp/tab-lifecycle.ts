@@ -2,6 +2,7 @@ import { browser } from "@/lib/browser-api"
 import { listWebMcpToolsInTab } from "./call-page-tool"
 import {
   clearWebMcpTab,
+  getAllWebMcpTabEntries,
   getWebMcpTabEntry,
   onWebMcpRegistryChange,
   setWebMcpTabTools
@@ -12,7 +13,11 @@ import {
  * - tab closed            -> drop its tools
  * - tab navigates/reloads -> drop its tools (fresh page re-announces itself)
  * - SPA route change      -> drop, then ask the still-alive page to re-list
- * - active tab switches   -> onChange so the ToolRegistry cache re-lists
+ * - active tab switches   -> onChange so the ToolRegistry cache re-lists,
+ *                             but only when at least one tab currently has
+ *                             WebMCP tools registered — otherwise this would
+ *                             invalidate the shared registry cache for every
+ *                             user on every tab switch, WebMCP on or off.
  *
  * `onChange` should invalidate the process-wide ToolRegistry definition
  * cache (wired in src/background/index.ts).
@@ -50,6 +55,10 @@ export const registerWebMcpTabLifecycle = (onChange: () => void): void => {
   })
 
   browser.tabs.onActivated.addListener(() => {
-    onChange()
+    // No tab has ever announced WebMCP tools — skip the cache invalidation
+    // rather than pay it on every tab switch for users who never hit WebMCP.
+    // Any actual registry mutation already invalidates via
+    // onWebMcpRegistryChange above, so once a tab has tools this still fires.
+    if (getAllWebMcpTabEntries().length > 0) onChange()
   })
 }

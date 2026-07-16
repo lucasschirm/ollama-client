@@ -90,7 +90,15 @@ describe("registerWebMcpTabLifecycle", () => {
     expect(getWebMcpTabEntry(5)).toBeDefined()
   })
 
-  it("fires onChange when the active tab switches", () => {
+  it("does not invalidate the cache on tab switch when no tab has WebMCP tools", () => {
+    listeners.onActivated[0]({ tabId: 9, windowId: 1 })
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it("fires onChange on tab switch once at least one tab has WebMCP tools", () => {
+    setWebMcpTabTools(7, "https://e.example", [{ name: "t", description: "" }])
+    onChange.mockClear()
+
     listeners.onActivated[0]({ tabId: 9, windowId: 1 })
     expect(onChange).toHaveBeenCalled()
   })

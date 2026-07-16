@@ -76,7 +76,8 @@ describe("createWebMcpToolSource", () => {
       cacheable: false,
       displayNameKey: "chat.reasoning.trace.webmcp",
       requires: ["tabs"],
-      runtime: { timeoutMs: 20_000 }
+      runtime: { timeoutMs: 20_000 },
+      origin: "https://app.example"
     })
     expect(definition.description).toContain("https://app.example")
     expect(definition.description).toContain("Adds a note")
