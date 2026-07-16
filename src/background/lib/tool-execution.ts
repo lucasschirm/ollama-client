@@ -37,6 +37,12 @@ export interface PreparedToolCall {
    * per-tool boolean.
    */
   requiresConfirmation: boolean
+  /**
+   * The tool definition's origin (set by per-website sources like WebMCP),
+   * carried forward so `runPreparedToolCall` can scope the confirmation's
+   * grant to the same tool × origin pair `prepareToolCall` checked.
+   */
+  origin?: string
 }
 
 // The reasoning-trace component translates known tool ids (rag_search, etc.);
@@ -143,13 +149,18 @@ export const prepareToolCall = async (
     risk === "low"
       ? false
       : confirmationRequired(definition, {
-          hasSessionGrant: hasSessionGrant(ctx?.sessionId, call.name),
-          hasAlwaysGrant: await hasAlwaysGrant(call.name)
+          hasSessionGrant: hasSessionGrant(
+            ctx?.sessionId,
+            call.name,
+            definition?.origin
+          ),
+          hasAlwaysGrant: await hasAlwaysGrant(call.name, definition?.origin)
         })
   return {
     call,
     policy,
     requiresConfirmation,
+    origin: definition?.origin,
     run: {
       toolId: call.name,
       callId: call.id,
@@ -189,7 +200,7 @@ export const runPreparedToolCall = async (
    */
   persistAwaitingConfirmation?: () => Promise<void>
 ): Promise<{ result: ToolResult; content: string }> => {
-  const { call, policy, run } = prepared
+  const { call, policy, run, origin } = prepared
 
   // Confirmation-gated tools pause for explicit user approval before running.
   // A denial (or an abort while waiting) returns a declined result to the model
@@ -200,7 +211,7 @@ export const runPreparedToolCall = async (
     await persistAwaitingConfirmation?.()
     const approved = await awaitToolConfirmation(
       call.id,
-      { toolName: call.name, sessionId: ctx.sessionId },
+      { toolName: call.name, sessionId: ctx.sessionId, origin },
       signal
     )
     if (!approved) {

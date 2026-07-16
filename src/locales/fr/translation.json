@@ -274,7 +274,8 @@
         "searches": "{{count}} recherches",
         "restoreSession": "Réouverture d’un onglet fermé",
         "list_reminders": "Liste des rappels",
-        "cancel_reminder": "Annulation du rappel"
+        "cancel_reminder": "Annulation du rappel",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Raisonnement de débogage"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "Rechercher dans les paramètres…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "Rouvrir les onglets fermés",

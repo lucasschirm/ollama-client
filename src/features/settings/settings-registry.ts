@@ -1294,6 +1294,14 @@ const RAW_SETTINGS_REGISTRY: RawSettingsEntry[] = [
     ]
   },
   {
+    id: "privacy-webmcp-enabled",
+    tab: "privacy",
+    sectionId: "permissions",
+    labelKey: "settings.webmcp.label",
+    descriptionKey: "settings.webmcp.description",
+    aliases: ["webmcp", "mcp", "model context", "page tools", "site tools"]
+  },
+  {
     id: "model-tools",
     tab: "privacy",
     sectionId: "permissions",

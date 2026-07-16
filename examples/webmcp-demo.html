@@ -1,0 +1,101 @@
+<!-- examples/webmcp-demo.html
+     Manual test page for the WebMCP feature. Serve it over HTTP
+     (content scripts don't run on file:// by default):
+       npx serve examples    # or: python3 -m http.server -d examples 8123
+     It inline-implements a minimal WebMCP surface on document.modelContext
+     (the current proposal, e.g. Chrome's origin-trial reference
+     implementation) so no npm install is needed. The extension also
+     detects the earlier navigator.modelContext convention for legacy
+     pages (e.g. @mcp-b/webmcp-polyfill). -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>WebMCP demo page</title>
+</head>
+<body>
+  <h1>WebMCP demo</h1>
+  <p>Status: <span id="status">initializing…</span></p>
+  <ul id="todos"></ul>
+  <button id="register-later" type="button">Register a late tool</button>
+  <button id="spa-nav" type="button">Simulate SPA navigation (pushState)</button>
+
+  <script>
+    // Minimal stand-in for the current WebMCP proposal (document.modelContext):
+    // install only if the extension's recorder isn't already there (mirrors
+    // real polyfill behavior).
+    if (!document.modelContext) {
+      const tools = new Map()
+      Object.defineProperty(document, "modelContext", {
+        configurable: true,
+        writable: true,
+        value: {
+          registerTool(tool, options) {
+            if (tools.has(tool.name)) throw new Error("duplicate tool")
+            tools.set(tool.name, tool)
+            options?.signal?.addEventListener("abort", () =>
+              tools.delete(tool.name)
+            )
+          },
+          provideContext(_options) {
+            /* bucket A unused in this demo */
+          },
+          listTools() {
+            return [...tools.values()].map(({ execute, ...meta }) => meta)
+          }
+        }
+      })
+    }
+
+    document.modelContext.registerTool({
+      name: "get_page_info",
+      description: "Returns this demo page's title and current URL.",
+      inputSchema: { type: "object", properties: {} },
+      async execute() {
+        return {
+          content: [
+            { type: "text", text: `title=${document.title} url=${location.href}` }
+          ]
+        }
+      }
+    })
+
+    document.modelContext.registerTool({
+      name: "add_todo",
+      description: "Adds a todo item to the visible list on the page.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          text: { type: "string", description: "The todo text to add" }
+        },
+        required: ["text"]
+      },
+      async execute({ text }) {
+        const li = document.createElement("li")
+        li.textContent = text
+        document.getElementById("todos").appendChild(li)
+        return { content: [{ type: "text", text: `Added todo: ${text}` }] }
+      }
+    })
+
+    document.getElementById("register-later").addEventListener("click", () => {
+      document.modelContext.registerTool({
+        name: "late_tool",
+        description: "Registered after page load via button click.",
+        inputSchema: { type: "object", properties: {} },
+        async execute() {
+          return { content: [{ type: "text", text: "late tool ran" }] }
+        }
+      })
+      document.getElementById("status").textContent = "late_tool registered"
+    })
+
+    document.getElementById("spa-nav").addEventListener("click", () => {
+      history.pushState({}, "", `/spa-route-${Date.now()}`)
+      document.getElementById("status").textContent = "pushState fired"
+    })
+
+    document.getElementById("status").textContent = "2 tools registered"
+  </script>
+</body>
+</html>

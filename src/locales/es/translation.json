@@ -274,7 +274,8 @@
         "searches": "{{count}} búsquedas",
         "restoreSession": "Reabriendo una pestaña cerrada",
         "list_reminders": "Listando recordatorios",
-        "cancel_reminder": "Cancelando recordatorio"
+        "cancel_reminder": "Cancelando recordatorio",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Razonamiento de depuración"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "Buscar ajustes…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "Reabrir pestañas cerradas",

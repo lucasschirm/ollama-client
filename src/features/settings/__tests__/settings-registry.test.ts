@@ -46,6 +46,17 @@ describe("settings-registry", () => {
     }
   })
 
+  it("registers the WebMCP page-tools toggle", () => {
+    const entry = SETTINGS_REGISTRY.find(
+      (e) => e.id === "privacy-webmcp-enabled"
+    )
+    expect(entry).toBeDefined()
+    expect(entry?.tab).toBe("privacy")
+    expect(entry?.sectionId).toBe("permissions")
+    expect(entry?.labelKey).toBe("settings.webmcp.label")
+    expect(entry?.descriptionKey).toBe("settings.webmcp.description")
+  })
+
   it("getSettingsForTab returns only that tab's entries", () => {
     for (const tab of SETTINGS_TABS) {
       const entries = getSettingsForTab(tab)

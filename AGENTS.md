@@ -159,6 +159,10 @@ Built-in model-callable tools live under `src/lib/tools/internal/` and are regis
 - Run `pnpm generate:resources` after locale edits so `src/i18n/resources.ts` and `public/_locales/**/messages.json` stay in sync.
 - Keep privacy-sensitive tools aligned with the same permission and scope filters used by their indexing/search pipeline; live tools must not bypass user exclusions.
 
+### WebMCP page tools
+
+Pages exposing `document.modelContext` (the current WebMCP proposal, e.g. Chrome's origin-trial reference implementation) or the earlier `navigator.modelContext` convention (e.g. `@mcp-b/webmcp-polyfill`, kept for legacy pages — `window.modelContext` is not a real convention) can offer tools to the model when the user enables the opt-in toggle (Privacy tab). Discovery: `src/entrypoints/webmcp-relay.content.ts` injects the MAIN-world bridge (`src/lib/webmcp/main-world-bridge.ts`), which checks `document.modelContext` first and falls back to `navigator.modelContext`, records `registerTool`/`provideContext` registrations, and relays them to a per-tab registry (`src/lib/webmcp/tab-registry.ts`). `createWebMcpToolSource()` exposes only the **active tab's** tools; `src/lib/webmcp/tab-lifecycle.ts` clears state on tab close/navigation and invalidates the tool registry on tab switch. Page tools are untrusted: `risk: "high"`, `category: "external"`, names prefixed `webmcp_`, descriptions capped and origin-attributed, grants scoped per tool × origin. The extension never bundles `@mcp-b/*`.
+
 ### Testing
 
 - Framework: Vitest with `happy-dom` and `fake-indexeddb`.

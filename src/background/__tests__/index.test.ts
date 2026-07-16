@@ -32,6 +32,17 @@ const mockBrowser = {
     onClicked: {
       addListener: vi.fn()
     }
+  },
+  tabs: {
+    onRemoved: {
+      addListener: vi.fn()
+    },
+    onUpdated: {
+      addListener: vi.fn()
+    },
+    onActivated: {
+      addListener: vi.fn()
+    }
   }
 }
 

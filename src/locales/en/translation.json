@@ -308,7 +308,8 @@
         "cancel_reminder": "Cancelling reminder",
         "save_artifact": "Saving file",
         "capture_screenshot": "Capturing screenshot",
-        "searches": "{{count}} searches"
+        "searches": "{{count}} searches",
+        "webmcp": "Page tool (WebMCP)"
       }
     },
     "feedback": {
@@ -1371,6 +1372,10 @@
     },
     "search": {
       "placeholder": "Search settings…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "presets": {
       "title": "Presets",
