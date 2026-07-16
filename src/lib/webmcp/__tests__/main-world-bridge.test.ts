@@ -224,4 +224,45 @@ describe("initWebMcpMainWorldBridge", () => {
     sendToMain({ kind: "list-tools", requestId: "list-1" })
     expect((await reply).tools).toEqual([])
   })
+
+  it("ignores a to-main message when event.source does not match the bridge window", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const registered = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 1)
+    )
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "echo",
+      description: "echo",
+      execute: async (args: AnyRecord) => ({
+        content: [{ type: "text", text: `echo:${args.value}` }]
+      })
+    })
+    await registered
+
+    // Deliberately does NOT use sendToMain: it always sets `source: window`.
+    // Here `source` is omitted from the MessageEventInit, so the native
+    // event.source is null — a stand-in for a spoofed sender (e.g. an
+    // iframe or another window) that isn't the bridge's own window. The
+    // envelope's `data.source` string tag is still correct, isolating the
+    // assertion to the `event.source !== win` boundary check itself.
+    const spoofedReply = waitForMessage(
+      fromMain("call-result", (d) => d.requestId === "spoofed"),
+      150
+    )
+    window.dispatchEvent(
+      new MessageEvent("message", {
+        data: {
+          source: WEBMCP_BRIDGE_SOURCE,
+          direction: "to-main",
+          kind: "call-tool",
+          requestId: "spoofed",
+          name: "echo",
+          args: { value: "hi" }
+        }
+      })
+    )
+    await expect(spoofedReply).rejects.toThrow(
+      "timed out waiting for bridge message"
+    )
+  })
 })
