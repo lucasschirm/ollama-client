@@ -86,7 +86,12 @@ export default defineConfig({
     },
     web_accessible_resources: [
       {
-        resources: ["assets/*.wasm", "chunks/*.js", "content-scripts/*.css"],
+        resources: [
+          "assets/*.wasm",
+          "chunks/*.js",
+          "content-scripts/*.css",
+          "webmcp-main.js"
+        ],
         matches: ["<all_urls>"]
       }
     ],
