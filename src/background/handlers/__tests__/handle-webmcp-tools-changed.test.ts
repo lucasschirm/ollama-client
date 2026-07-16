@@ -60,4 +60,25 @@ describe("handleWebMcpToolsChanged", () => {
     })
     expect(getWebMcpTabEntry(44)).toBeUndefined()
   })
+
+  it("does not propagate when sendResponse throws (channel closed)", () => {
+    const sendResponse = vi.fn(() => {
+      throw new Error("Attempting to use a disconnected port object")
+    })
+    expect(() =>
+      handleWebMcpToolsChanged(
+        {
+          type: "webmcp-tools-changed",
+          url: "https://page.example/app",
+          tools: [{ name: "do-thing", description: "does a thing" }]
+        },
+        { tab: { id: 45, url: "https://page.example/app" } } as never,
+        sendResponse
+      )
+    ).not.toThrow()
+    expect(sendResponse).toHaveBeenCalledWith({ success: true })
+    // The tab-tool registration itself still happened before the
+    // channel-closed response failure.
+    expect(getWebMcpTabEntry(45)?.tools[0].pageName).toBe("do-thing")
+  })
 })
