@@ -13,6 +13,7 @@ import { handleShowModelDetails } from "@/background/handlers/handle-show-model-
 import { handleUnloadModel } from "@/background/handlers/handle-unload-model"
 import { handleUpdateBaseUrl } from "@/background/handlers/handle-update-base-url"
 import { handleWarmupModel } from "@/background/handlers/handle-warmup-model"
+import { handleWebMcpToolsChanged } from "@/background/handlers/handle-webmcp-tools-changed"
 import {
   parseModelRef,
   parseProviderIdPayload,
@@ -351,6 +352,19 @@ export const registerMessageRouter = () => {
         // sendResponse makes the sender's promise reject with "The message
         // port closed before a response was received."
         safeSendResponse(response, { success: valid })
+        return
+      }
+
+      case MESSAGE_KEYS.BROWSER.WEBMCP_TOOLS_CHANGED: {
+        // handleWebMcpToolsChanged responds with a plain
+        // { success, error?: string } shape rather than the router-wide
+        // ChromeResponse contract — this message type is only consumed by
+        // the WebMCP content-script relay, not the typed UI response path.
+        handleWebMcpToolsChanged(
+          message as Parameters<typeof handleWebMcpToolsChanged>[0],
+          sender,
+          response as (response: unknown) => void
+        )
         return
       }
     }
