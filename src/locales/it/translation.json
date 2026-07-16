@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "Cerca nelle impostazioni…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "Riapri schede chiuse",
       "description": "Controlla lo strumento restore_session, che riapre le schede chiuse di recente.",

@@ -52,6 +52,11 @@ import {
   setToolMasterEnabled,
   type ToolFamilySettings
 } from "@/lib/tools/tool-settings"
+import {
+  DEFAULT_WEBMCP_ENABLED,
+  isWebMcpEnabled,
+  setWebMcpEnabled
+} from "@/lib/webmcp/settings"
 
 /**
  * Shared privacy / permissions surface. Reused in the Options "Permissions"
@@ -133,6 +138,41 @@ const TabAccessSettings = () => {
       id="browser-tab-access"
       label={t("settings.presets.fields.tab_access")}
       checked={tabAccess}
+      onCheckedChange={onCheckedChange}
+    />
+  )
+}
+
+const WebMcpSettings = () => {
+  const { t } = useTranslation()
+  const [enabled, setEnabled] = useState(DEFAULT_WEBMCP_ENABLED)
+
+  useEffect(() => {
+    let active = true
+    isWebMcpEnabled()
+      .then((stored) => {
+        if (active) setEnabled(stored)
+      })
+      .catch(() => {
+        // Fall back to the default on a storage read error rather than
+        // leaving an unhandled rejection.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const onCheckedChange = async (next: boolean) => {
+    setEnabled(next)
+    await setWebMcpEnabled(next)
+  }
+
+  return (
+    <SettingsSwitch
+      id="privacy-webmcp-enabled"
+      label={t("settings.webmcp.label")}
+      description={t("settings.webmcp.description")}
+      checked={enabled}
       onCheckedChange={onCheckedChange}
     />
   )
@@ -598,6 +638,7 @@ export const PermissionsPanel = ({
           title={t("settings.permissions.host.title")}
           description={t("settings.permissions.host.description")}>
           <TabAccessSettings />
+          <WebMcpSettings />
         </SettingsCard>
       )}
 

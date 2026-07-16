@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "搜索设置…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "重新打开已关闭的标签页",
       "description": "控制 restore_session 工具，用于重新打开最近关闭的标签页。",

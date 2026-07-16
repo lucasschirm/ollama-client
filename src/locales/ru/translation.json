@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "Поиск по настройкам…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "Открывать закрытые вкладки",
       "description": "Управляет инструментом restore_session, который открывает недавно закрытые вкладки.",

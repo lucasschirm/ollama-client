@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "Buscar ajustes…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "Reabrir pestañas cerradas",
       "description": "Controla la herramienta restore_session, que reabre pestañas cerradas recientemente.",

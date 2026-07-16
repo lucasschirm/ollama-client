@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "Rechercher dans les paramètres…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "Rouvrir les onglets fermés",
       "description": "Contrôle l’outil restore_session, qui rouvre les onglets récemment fermés.",

@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "सेटिंग्स खोजें…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "बंद टैब फिर से खोलें",
       "description": "restore_session टूल को नियंत्रित करता है, जो हाल ही में बंद किए गए टैब फिर से खोलता है।",

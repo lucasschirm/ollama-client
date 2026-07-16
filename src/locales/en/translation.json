@@ -1373,6 +1373,10 @@
     "search": {
       "placeholder": "Search settings…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "presets": {
       "title": "Presets",
       "description": "Apply a tuned combination in one click. You can still adjust any individual setting afterward.",

@@ -1710,6 +1710,10 @@
     "search": {
       "placeholder": "設定を検索…"
     },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
+    },
     "restore_sessions": {
       "title": "閉じたタブを再度開く",
       "description": "最近閉じたタブを再度開く restore_session ツールを制御します。",
