@@ -2,8 +2,11 @@
      Manual test page for the WebMCP feature. Serve it over HTTP
      (content scripts don't run on file:// by default):
        npx serve examples    # or: python3 -m http.server -d examples 8123
-     It inline-implements the strict @mcp-b/webmcp-polyfill surface
-     (registerTool + provideContext) so no npm install is needed. -->
+     It inline-implements a minimal WebMCP surface on document.modelContext
+     (the current proposal, e.g. Chrome's origin-trial reference
+     implementation) so no npm install is needed. The extension also
+     detects the earlier navigator.modelContext convention for legacy
+     pages (e.g. @mcp-b/webmcp-polyfill). -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,11 +21,12 @@
   <button id="spa-nav" type="button">Simulate SPA navigation (pushState)</button>
 
   <script>
-    // Minimal stand-in for @mcp-b/webmcp-polyfill: install only if the
-    // extension's recorder isn't already there (mirrors polyfill behavior).
-    if (!navigator.modelContext) {
+    // Minimal stand-in for the current WebMCP proposal (document.modelContext):
+    // install only if the extension's recorder isn't already there (mirrors
+    // real polyfill behavior).
+    if (!document.modelContext) {
       const tools = new Map()
-      Object.defineProperty(navigator, "modelContext", {
+      Object.defineProperty(document, "modelContext", {
         configurable: true,
         writable: true,
         value: {
@@ -43,7 +47,7 @@
       })
     }
 
-    navigator.modelContext.registerTool({
+    document.modelContext.registerTool({
       name: "get_page_info",
       description: "Returns this demo page's title and current URL.",
       inputSchema: { type: "object", properties: {} },
@@ -56,7 +60,7 @@
       }
     })
 
-    navigator.modelContext.registerTool({
+    document.modelContext.registerTool({
       name: "add_todo",
       description: "Adds a todo item to the visible list on the page.",
       inputSchema: {
@@ -75,7 +79,7 @@
     })
 
     document.getElementById("register-later").addEventListener("click", () => {
-      navigator.modelContext.registerTool({
+      document.modelContext.registerTool({
         name: "late_tool",
         description: "Registered after page load via button click.",
         inputSchema: { type: "object", properties: {} },

@@ -42,7 +42,19 @@ export const initWebMcpMainWorldBridge = (
   let recorder: ModelContextLike | null = null
   let adopted: ModelContextLike | null = null
   let announceTimer: ReturnType<typeof setTimeout> | null = null
+  // Once a surface (document or navigator) is chosen — either because it
+  // already held a foreign implementation, or because it's where we install
+  // our own recorder — later polls only watch that one surface for a
+  // replacement. Without this, a page that (unusually) sets both surfaces to
+  // different objects would cause detect() to flip-flop between them on
+  // every poll tick.
+  let watchedSurface: (() => ModelContextLike | undefined) | null = null
 
+  // document.modelContext is the current WebMCP proposal (e.g. Chrome's
+  // origin-trial reference implementation); navigator.modelContext is the
+  // earlier convention (e.g. @mcp-b/webmcp-polyfill) kept for legacy pages.
+  // window.modelContext is not part of either convention.
+  const doc = win.document as Document & { modelContext?: ModelContextLike }
   const nav = win.navigator as Navigator & {
     modelContext?: ModelContextLike
     modelContextTesting?: {
@@ -50,7 +62,6 @@ export const initWebMcpMainWorldBridge = (
       executeTool?: (name: string, argsJson: string) => unknown
     }
   }
-  const anyWin = win as typeof win & { modelContext?: ModelContextLike }
 
   const post = (message: Record<string, unknown>) => {
     win.postMessage(
@@ -184,27 +195,47 @@ export const initWebMcpMainWorldBridge = (
         recordProvideContext(options)
       }
     }
-    try {
-      Object.defineProperty(nav, "modelContext", {
-        value: recorder,
-        configurable: true,
-        writable: true
-      })
-    } catch {
-      ;(nav as { modelContext?: ModelContextLike }).modelContext = recorder
+    // Installed on both surfaces: document.modelContext for pages written
+    // against the current proposal, navigator.modelContext for pages that
+    // gate registration on the legacy convention instead.
+    for (const target of [doc, nav] as const) {
+      try {
+        Object.defineProperty(target, "modelContext", {
+          value: recorder,
+          configurable: true,
+          writable: true
+        })
+      } catch {
+        ;(target as { modelContext?: ModelContextLike }).modelContext = recorder
+      }
     }
   }
 
   const detect = () => {
-    const existing = nav.modelContext ?? anyWin.modelContext
-    if (!existing) {
-      if (!recorder) installRecorder()
+    if (watchedSurface) {
+      // Already settled on a surface — only that one can trigger a change
+      // (e.g. a page's own script replacing our recorder later).
+      const current = watchedSurface()
+      if (current && current !== recorder && current !== adopted) {
+        adopt(current)
+      }
       return
     }
-    if (existing === recorder || existing === adopted) return
-    // A real polyfill predates us or replaced our recorder — wrap it. Tools
-    // already recorded in our buckets stay listed and callable.
-    adopt(existing)
+    // document.modelContext takes priority (current proposal); a legacy
+    // navigator.modelContext is only adopted when the page never set the
+    // current-proposal surface.
+    if (doc.modelContext) {
+      watchedSurface = () => doc.modelContext
+      adopt(doc.modelContext)
+      return
+    }
+    if (nav.modelContext) {
+      watchedSurface = () => nav.modelContext
+      adopt(nav.modelContext)
+      return
+    }
+    installRecorder()
+    watchedSurface = () => doc.modelContext
   }
 
   const executePageTool = async (

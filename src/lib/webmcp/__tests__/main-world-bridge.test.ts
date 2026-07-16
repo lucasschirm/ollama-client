@@ -55,14 +55,87 @@ describe("initWebMcpMainWorldBridge", () => {
     handle = undefined
     delete (navigator as AnyRecord).modelContext
     delete (navigator as AnyRecord).modelContextTesting
-    delete (window as unknown as AnyRecord).modelContext
+    delete (document as AnyRecord).modelContext
   })
 
-  it("installs a recorder modelContext when none exists", () => {
+  it("installs a recorder modelContext on document (current proposal) and navigator (legacy) when none exists", () => {
     handle = initWebMcpMainWorldBridge()
-    const mc = (navigator as AnyRecord).modelContext
-    expect(typeof mc?.registerTool).toBe("function")
-    expect(typeof mc?.provideContext).toBe("function")
+    const docMc = (document as AnyRecord).modelContext
+    const navMc = (navigator as AnyRecord).modelContext
+    expect(typeof docMc?.registerTool).toBe("function")
+    expect(typeof docMc?.provideContext).toBe("function")
+    expect(navMc).toBe(docMc)
+  })
+
+  it("captures a tool registered via document.modelContext (current WebMCP proposal)", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const announced = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 1)
+    )
+    // Mirrors real-world pages (e.g. Chrome's WebMCP origin-trial demos)
+    // that gate registration on `document.modelContext` rather than
+    // `navigator.modelContext`.
+    ;(document as AnyRecord).modelContext.registerTool({
+      name: "make_pizza",
+      description: "Makes a pizza",
+      execute: async () => ({ content: [{ type: "text", text: "ok" }] })
+    })
+    const message = await announced
+    expect(message.tools[0]).toMatchObject({ name: "make_pizza" })
+  })
+
+  it("adopts a pre-existing document.modelContext implementation", async () => {
+    const pageRegistry = new Map<string, AnyRecord>()
+    ;(document as AnyRecord).modelContext = {
+      registerTool: (tool: AnyRecord) => pageRegistry.set(tool.name, tool),
+      provideContext: () => {},
+      listTools: () =>
+        [...pageRegistry.values()].map(({ execute, ...meta }) => meta)
+    }
+    ;(document as AnyRecord).modelContext.registerTool({
+      name: "pizza-preexisting",
+      description: "was here first",
+      execute: async () => ({ content: [{ type: "text", text: "old" }] })
+    })
+    handle = initWebMcpMainWorldBridge()
+    const announced = await waitForMessage(
+      fromMain("tools-changed", (d) =>
+        d.tools.some((t: AnyRecord) => t.name === "pizza-preexisting")
+      )
+    )
+    expect(announced.tools).toHaveLength(1)
+  })
+
+  it("prefers an existing document.modelContext over navigator.modelContext when both are present", async () => {
+    const docRegistry = new Map<string, AnyRecord>()
+    ;(document as AnyRecord).modelContext = {
+      registerTool: (tool: AnyRecord) => docRegistry.set(tool.name, tool),
+      provideContext: () => {},
+      listTools: () =>
+        [...docRegistry.values()].map(({ execute, ...meta }) => meta)
+    }
+    const navRegistry = new Map<string, AnyRecord>()
+    ;(navigator as AnyRecord).modelContext = {
+      registerTool: (tool: AnyRecord) => navRegistry.set(tool.name, tool),
+      provideContext: () => {},
+      listTools: () =>
+        [...navRegistry.values()].map(({ execute, ...meta }) => meta)
+    }
+    ;(document as AnyRecord).modelContext.registerTool({
+      name: "doc-tool",
+      description: "",
+      execute: async () => ({ content: [] })
+    })
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "nav-tool",
+      description: "",
+      execute: async () => ({ content: [] })
+    })
+    handle = initWebMcpMainWorldBridge()
+    const announced = await waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length > 0)
+    )
+    expect(announced.tools.map((t: AnyRecord) => t.name)).toEqual(["doc-tool"])
   })
 
   it("announces tools registered through the recorder", async () => {
