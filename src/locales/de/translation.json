@@ -274,7 +274,8 @@
         "searches": "{{count}} Suchen",
         "restoreSession": "Geschlossenen Tab wieder öffnen",
         "list_reminders": "Erinnerungen auflisten",
-        "cancel_reminder": "Erinnerung wird abgebrochen"
+        "cancel_reminder": "Erinnerung wird abgebrochen",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Debug-Reasoning"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "Einstellungen durchsuchen…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "Geschlossene Tabs wieder öffnen",

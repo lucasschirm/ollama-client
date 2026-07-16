@@ -274,7 +274,8 @@
         "searches": "{{count}} ricerche",
         "restoreSession": "Riapertura di una scheda chiusa",
         "list_reminders": "Elenco promemoria",
-        "cancel_reminder": "Annullamento promemoria"
+        "cancel_reminder": "Annullamento promemoria",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Ragionamento di debug"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "Cerca nelle impostazioni…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "Riapri schede chiuse",

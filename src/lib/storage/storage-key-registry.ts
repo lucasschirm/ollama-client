@@ -115,6 +115,11 @@ export const STORAGE_KEY_REGISTRY: Record<string, StorageKeyMetadata> = {
     scope: "sync-safe",
     reason: "Per-call reopen cap; a user tool-behavior preference."
   },
+  [STORAGE_KEYS.BROWSER.WEBMCP_ENABLED]: {
+    key: STORAGE_KEYS.BROWSER.WEBMCP_ENABLED,
+    scope: "sync-safe",
+    reason: "Explicit user preference for page-provided WebMCP tools."
+  },
   [STORAGE_KEYS.TTS.RATE]: {
     key: STORAGE_KEYS.TTS.RATE,
     scope: "sync-safe",

@@ -274,7 +274,8 @@
         "searches": "{{count}} запросов",
         "restoreSession": "Открываю закрытую вкладку",
         "list_reminders": "Список напоминаний",
-        "cancel_reminder": "Отмена напоминания"
+        "cancel_reminder": "Отмена напоминания",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Отладочное рассуждение"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "Поиск по настройкам…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "Открывать закрытые вкладки",

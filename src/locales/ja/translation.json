@@ -274,7 +274,8 @@
         "searches": "{{count}} 件の検索",
         "restoreSession": "閉じたタブを再度開いています",
         "list_reminders": "リマインダーを一覧表示",
-        "cancel_reminder": "リマインダーをキャンセル中"
+        "cancel_reminder": "リマインダーをキャンセル中",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "デバッグ推論"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "設定を検索…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "閉じたタブを再度開く",

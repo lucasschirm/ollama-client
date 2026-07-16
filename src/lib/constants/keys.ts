@@ -52,7 +52,12 @@ export const MESSAGE_KEYS = {
     SELECTION_BRIDGE_PORT: "selection-bridge-port",
     SELECTION_ACTION_CHUNK: "selection-action-chunk",
     SELECTION_ACTION_DONE: "selection-action-done",
-    SELECTION_ACTION_ERROR: "selection-action-error"
+    SELECTION_ACTION_ERROR: "selection-action-error",
+    // WebMCP: content script announces the page's navigator.modelContext
+    // tools; background asks a tab to run or re-list them.
+    WEBMCP_TOOLS_CHANGED: "webmcp-tools-changed",
+    WEBMCP_CALL_TOOL: "webmcp-call-tool",
+    WEBMCP_LIST_TOOLS: "webmcp-list-tools"
   },
   APP: {
     RELOAD: "app-reload",
@@ -102,7 +107,10 @@ export const STORAGE_KEYS = {
     PENDING_SELECTION_TEXT: "pending-selection-text",
     PENDING_OMNIBOX_QUERY: "pending-omnibox-query",
     // Max tabs restore_session will reopen in one call. Configurable.
-    MAX_RESTORE_SESSIONS: "browser-max-restore-sessions"
+    MAX_RESTORE_SESSIONS: "browser-max-restore-sessions",
+    // Opt-in: let pages that publish WebMCP tools (navigator.modelContext)
+    // offer them to the model. Default off; calls are risk:"high".
+    WEBMCP_ENABLED: "browser-webmcp-enabled"
   },
   TTS: {
     RATE: "tts-rate",

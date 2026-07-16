@@ -274,7 +274,8 @@
         "searches": "{{count}} 次搜索",
         "restoreSession": "重新打开已关闭的标签页",
         "list_reminders": "列出提醒",
-        "cancel_reminder": "正在取消提醒"
+        "cancel_reminder": "正在取消提醒",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "调试推理"
     },
@@ -1708,6 +1709,10 @@
     },
     "search": {
       "placeholder": "搜索设置…"
+    },
+    "webmcp": {
+      "label": "Page-provided tools (WebMCP)",
+      "description": "Let websites that publish WebMCP tools (navigator.modelContext) offer them to the model for the active tab. Every call still asks for your approval."
     },
     "restore_sessions": {
       "title": "重新打开已关闭的标签页",
