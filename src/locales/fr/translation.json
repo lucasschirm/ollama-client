@@ -274,7 +274,8 @@
         "searches": "{{count}} recherches",
         "restoreSession": "Réouverture d’un onglet fermé",
         "list_reminders": "Liste des rappels",
-        "cancel_reminder": "Annulation du rappel"
+        "cancel_reminder": "Annulation du rappel",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Raisonnement de débogage"
     },

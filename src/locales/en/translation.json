@@ -308,7 +308,8 @@
         "cancel_reminder": "Cancelling reminder",
         "save_artifact": "Saving file",
         "capture_screenshot": "Capturing screenshot",
-        "searches": "{{count}} searches"
+        "searches": "{{count}} searches",
+        "webmcp": "Page tool (WebMCP)"
       }
     },
     "feedback": {

@@ -274,7 +274,8 @@
         "searches": "{{count}} Suchen",
         "restoreSession": "Geschlossenen Tab wieder öffnen",
         "list_reminders": "Erinnerungen auflisten",
-        "cancel_reminder": "Erinnerung wird abgebrochen"
+        "cancel_reminder": "Erinnerung wird abgebrochen",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Debug-Reasoning"
     },

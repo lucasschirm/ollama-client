@@ -274,7 +274,8 @@
         "searches": "{{count}} खोजें",
         "restoreSession": "बंद टैब फिर से खोल रहे हैं",
         "list_reminders": "रिमाइंडर सूचीबद्ध कर रहे हैं",
-        "cancel_reminder": "रिमाइंडर रद्द कर रहे हैं"
+        "cancel_reminder": "रिमाइंडर रद्द कर रहे हैं",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "डीबग तर्क"
     },

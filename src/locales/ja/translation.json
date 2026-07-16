@@ -274,7 +274,8 @@
         "searches": "{{count}} 件の検索",
         "restoreSession": "閉じたタブを再度開いています",
         "list_reminders": "リマインダーを一覧表示",
-        "cancel_reminder": "リマインダーをキャンセル中"
+        "cancel_reminder": "リマインダーをキャンセル中",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "デバッグ推論"
     },

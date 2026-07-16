@@ -274,7 +274,8 @@
         "searches": "{{count}} 次搜索",
         "restoreSession": "重新打开已关闭的标签页",
         "list_reminders": "列出提醒",
-        "cancel_reminder": "正在取消提醒"
+        "cancel_reminder": "正在取消提醒",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "调试推理"
     },

@@ -274,7 +274,8 @@
         "searches": "{{count}} búsquedas",
         "restoreSession": "Reabriendo una pestaña cerrada",
         "list_reminders": "Listando recordatorios",
-        "cancel_reminder": "Cancelando recordatorio"
+        "cancel_reminder": "Cancelando recordatorio",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Razonamiento de depuración"
     },

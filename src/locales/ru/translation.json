@@ -274,7 +274,8 @@
         "searches": "{{count}} запросов",
         "restoreSession": "Открываю закрытую вкладку",
         "list_reminders": "Список напоминаний",
-        "cancel_reminder": "Отмена напоминания"
+        "cancel_reminder": "Отмена напоминания",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Отладочное рассуждение"
     },

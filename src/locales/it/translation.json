@@ -274,7 +274,8 @@
         "searches": "{{count}} ricerche",
         "restoreSession": "Riapertura di una scheda chiusa",
         "list_reminders": "Elenco promemoria",
-        "cancel_reminder": "Annullamento promemoria"
+        "cancel_reminder": "Annullamento promemoria",
+        "webmcp": "Page tool (WebMCP)"
       },
       "debug": "Ragionamento di debug"
     },

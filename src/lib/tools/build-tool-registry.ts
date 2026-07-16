@@ -1,6 +1,7 @@
 import { createInternalToolSource } from "./internal/internal-tool-source"
 import { ToolRegistry } from "./tool-registry"
 import { createWebSearchToolSource } from "./web-search/web-search-tool-source"
+import { createWebMcpToolSource } from "./webmcp/webmcp-tool-source"
 
 let registry: ToolRegistry | null = null
 
@@ -14,7 +15,7 @@ export const getToolRegistry = (): ToolRegistry => {
     registry = new ToolRegistry()
     registry.register(createInternalToolSource())
     registry.register(createWebSearchToolSource())
-    // Future: registry.register(createMcpToolSource(serverConfig))
+    registry.register(createWebMcpToolSource())
   }
   return registry
 }
