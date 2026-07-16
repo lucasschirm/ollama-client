@@ -1,0 +1,227 @@
+import { afterEach, describe, expect, it } from "vitest"
+import {
+  initWebMcpMainWorldBridge,
+  type WebMcpBridgeHandle
+} from "../main-world-bridge"
+import { WEBMCP_BRIDGE_SOURCE } from "../types"
+
+type AnyRecord = Record<string, any>
+
+const waitForMessage = (
+  predicate: (data: AnyRecord) => boolean,
+  timeoutMs = 2000
+): Promise<AnyRecord> =>
+  new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      window.removeEventListener("message", listener)
+      reject(new Error("timed out waiting for bridge message"))
+    }, timeoutMs)
+    const listener = (event: MessageEvent) => {
+      const data = event.data as AnyRecord
+      if (data && predicate(data)) {
+        clearTimeout(timer)
+        window.removeEventListener("message", listener)
+        resolve(data)
+      }
+    }
+    window.addEventListener("message", listener)
+  })
+
+const sendToMain = (data: AnyRecord) => {
+  window.dispatchEvent(
+    new MessageEvent("message", {
+      data: {
+        ...data,
+        source: WEBMCP_BRIDGE_SOURCE,
+        direction: "to-main"
+      },
+      source: window
+    })
+  )
+}
+
+const fromMain =
+  (kind: string, extra?: (d: AnyRecord) => boolean) => (d: AnyRecord) =>
+    d.source === WEBMCP_BRIDGE_SOURCE &&
+    d.direction === "from-main" &&
+    d.kind === kind &&
+    (extra ? extra(d) : true)
+
+describe("initWebMcpMainWorldBridge", () => {
+  let handle: WebMcpBridgeHandle | undefined
+
+  afterEach(() => {
+    handle?.dispose()
+    handle = undefined
+    delete (navigator as AnyRecord).modelContext
+    delete (navigator as AnyRecord).modelContextTesting
+    delete (window as unknown as AnyRecord).modelContext
+  })
+
+  it("installs a recorder modelContext when none exists", () => {
+    handle = initWebMcpMainWorldBridge()
+    const mc = (navigator as AnyRecord).modelContext
+    expect(typeof mc?.registerTool).toBe("function")
+    expect(typeof mc?.provideContext).toBe("function")
+  })
+
+  it("announces tools registered through the recorder", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const announced = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 1)
+    )
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "add-note",
+      description: "Add a note",
+      inputSchema: { type: "object", properties: { text: { type: "string" } } },
+      execute: async () => ({ content: [{ type: "text", text: "ok" }] })
+    })
+    const message = await announced
+    expect(message.tools[0]).toMatchObject({
+      name: "add-note",
+      description: "Add a note"
+    })
+  })
+
+  it("adopts and wraps a pre-existing modelContext", async () => {
+    const pageRegistry = new Map<string, AnyRecord>()
+    ;(navigator as AnyRecord).modelContext = {
+      registerTool: (tool: AnyRecord) => pageRegistry.set(tool.name, tool),
+      provideContext: () => {},
+      listTools: () =>
+        [...pageRegistry.values()].map(({ execute, ...meta }) => meta)
+    }
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "pre-existing",
+      description: "was here first",
+      execute: async () => ({ content: [{ type: "text", text: "old" }] })
+    })
+    handle = initWebMcpMainWorldBridge()
+    const announced = await waitForMessage(
+      fromMain("tools-changed", (d) =>
+        d.tools.some((t: AnyRecord) => t.name === "pre-existing")
+      )
+    )
+    expect(announced.tools).toHaveLength(1)
+    // and registrations after adoption are captured too
+    const second = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 2)
+    )
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "late",
+      description: "registered after adoption",
+      execute: async () => ({ content: [{ type: "text", text: "new" }] })
+    })
+    await second
+    expect(pageRegistry.has("late")).toBe(true) // original still called
+  })
+
+  it("executes a captured tool on call-tool and posts call-result", async () => {
+    handle = initWebMcpMainWorldBridge()
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "echo",
+      description: "echo",
+      execute: async (args: AnyRecord) => ({
+        content: [{ type: "text", text: `echo:${args.value}` }]
+      })
+    })
+    const result = waitForMessage(
+      fromMain("call-result", (d) => d.requestId === "r1")
+    )
+    sendToMain({
+      kind: "call-tool",
+      requestId: "r1",
+      name: "echo",
+      args: { value: "hi" }
+    })
+    expect((await result).result).toEqual({
+      content: "echo:hi",
+      isError: false
+    })
+  })
+
+  it("returns an isError result when a tool throws", async () => {
+    handle = initWebMcpMainWorldBridge()
+    ;(navigator as AnyRecord).modelContext.registerTool({
+      name: "broken",
+      description: "always throws",
+      execute: async () => {
+        throw new Error("page exploded")
+      }
+    })
+    const result = waitForMessage(
+      fromMain("call-result", (d) => d.requestId === "r2")
+    )
+    sendToMain({ kind: "call-tool", requestId: "r2", name: "broken", args: {} })
+    const message = await result
+    expect(message.result.isError).toBe(true)
+    expect(message.result.content).toContain("page exploded")
+  })
+
+  it("returns an isError result for unknown tools", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const result = waitForMessage(
+      fromMain("call-result", (d) => d.requestId === "r3")
+    )
+    sendToMain({ kind: "call-tool", requestId: "r3", name: "ghost", args: {} })
+    expect((await result).result.isError).toBe(true)
+  })
+
+  it("unregisters a tool when its AbortSignal fires", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const controller = new AbortController()
+    const oneTool = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 1)
+    )
+    ;(navigator as AnyRecord).modelContext.registerTool(
+      {
+        name: "ephemeral",
+        description: "aborts",
+        execute: async () => ({ content: [] })
+      },
+      { signal: controller.signal }
+    )
+    await oneTool
+    const empty = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 0)
+    )
+    controller.abort()
+    await empty
+  })
+
+  it("replaces the provideContext bucket wholesale", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const mc = (navigator as AnyRecord).modelContext
+    const two = waitForMessage(
+      fromMain("tools-changed", (d) => d.tools.length === 2)
+    )
+    mc.provideContext({
+      tools: [
+        { name: "a", description: "", execute: async () => ({ content: [] }) },
+        { name: "b", description: "", execute: async () => ({ content: [] }) }
+      ]
+    })
+    await two
+    const one = waitForMessage(
+      fromMain(
+        "tools-changed",
+        (d) => d.tools.length === 1 && d.tools[0].name === "c"
+      )
+    )
+    mc.provideContext({
+      tools: [
+        { name: "c", description: "", execute: async () => ({ content: [] }) }
+      ]
+    })
+    await one
+  })
+
+  it("answers list-tools with a requestId-tagged tools-changed", async () => {
+    handle = initWebMcpMainWorldBridge()
+    const reply = waitForMessage(
+      fromMain("tools-changed", (d) => d.requestId === "list-1")
+    )
+    sendToMain({ kind: "list-tools", requestId: "list-1" })
+    expect((await reply).tools).toEqual([])
+  })
+})
